@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.38.0 - 2026-12-16
+- **Dependency security / 依賴安全**: upgrade `next` 15.2.3 → 15.5.31 and `react` / `react-dom` 19.0.0 → 19.0.9 to patch React2Shell (CVE-2025-55182 / CVE-2025-66478, CVSS 10.0 unauthenticated RCE in the RSC Flight protocol) — a plausible entry point for the 1.36.1 runtime injection. Stayed on the 15.x major line to avoid breaking changes.
+- **Zero audit findings**: an npm `overrides` entry pulls next's internally pinned postcss 8.4.31 up to 8.5.35; `npm audit` drops from 2 findings (1 high, 1 moderate) to 0. Added `backend/tests/test_dependency_security.py` so CI blocks a silent downgrade.
+- Infrastructure and dependencies only: no endpoint, field, `update_revision` rule, game value, identity or credential changed. One dual-audience bulletin added per contract; the revision changes and the worker republishes as usual. Operators should rotate any secrets exposed during the unpatched window.
+
 ## 1.37.0 - 2026-12-16
 - **Public-service hardening / 公開服務加固**: the gateway now returns a Content-Security-Policy with no `unsafe-eval` — the exact primitive used by the 1.36.1 runtime injection — plus nosniff, Referrer-Policy, X-Frame-Options, Permissions-Policy and HSTS, and hides `X-Powered-By`. Next.js inline streaming scripts and the existing GA4/GTM domains remain allowed; `object-src`, `base-uri`, `frame-ancestors` and `form-action` are locked down.
 - **Rate limits**: `/api/` and `/world/` allow 20 requests/s per client (burst 100); `/api/auth/` allows 2 requests/s (burst 10). Excess returns **429** with exponential backoff recommended. The client key prefers X-Forwarded-For, then X-Real-IP, then the socket address, so visitors behind the outer proxy do not share one bucket.
