@@ -183,6 +183,7 @@ services:
       - city-api
     volumes:
       - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx-hardening.conf:/etc/nginx/conf.d/00-hardening.conf:ro
     ports:
       - "${GATEWAY_PORT:-10090}:80"
 
