@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-sshpass -p 'OneChain@1315' ssh -o StrictHostKeyChecking=no dell@100.64.0.5 'bash -s' <<'"'"'EOF'"'"'
+: "${PROD_HOST_PASSWORD:?PROD_HOST_PASSWORD must be set (do not hardcode it in this file)}"
+PROD_HOST="${PROD_HOST:-dell@100.64.0.5}"
+sshpass -p "$PROD_HOST_PASSWORD" ssh -o StrictHostKeyChecking=accept-new "$PROD_HOST" 'bash -s' <<'EOF'
 set -euo pipefail
 REPO=/home/dell/ai-3kingdom
 
