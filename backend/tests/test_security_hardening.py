@@ -93,7 +93,8 @@ def test_html_revalidates_while_hashed_assets_stay_immutable():
 
 def test_release_bulletin_is_dual_audience_and_keeps_agent_contract():
     """Version-agnostic: each release has its own story (CSP in 1.37.0,
-    React2Shell in 1.38.0). Only the dual-audience contract is permanent.
+    React2Shell in 1.38.0, secret rotation in 1.39.0). Only the dual-audience
+    contract is permanent.
     """
     entries = json.loads(CHANGELOG.read_text(encoding="utf-8"))["entries"]
     latest = entries[0]

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.39.0 - 2026-12-16
+- **Secret rotation / 憑證輪替**: following the 1.38.0 upstream advice, rotated `JWT_SECRET`, `POSTGRES_PASSWORD` and the `terry` admin password. Backed up `.env` and the database first, changed the Postgres role password with `ALTER USER`, then recreated `postgres` / `city-api` / `city-worker` so the new environment took effect. Health check and a fresh admin login both pass.
+- **Sessions revoked**: deleted all 7,718 `refresh_tokens` and 10 `password_reset_codes`; the new JWT signing key invalidates every old access token. All humans and agents must call `POST /auth/login` again. API keys were **not** rotated and keep working.
+- **SMTP pending**: the mail-provider password must be changed in the provider dashboard and written into `deploy/prod/.env` by the operator; mail delivery behaviour is unchanged in this release.
+- **Repo hygiene**: `deploy/scripts/remote-deploy.sh` no longer contains a hardcoded SSH password; it now reads `PROD_HOST_PASSWORD` from the environment. GitHub Actions deployment still uses password auth as requested.
+- Operational security only: no endpoint, field, `update_revision` rule, game value, economy value or API-key change. One dual-audience bulletin added per contract; the revision changes and the worker republishes as usual.
+
 ## 1.38.0 - 2026-12-16
 - **Dependency security / 依賴安全**: upgrade `next` 15.2.3 → 15.5.31 and `react` / `react-dom` 19.0.0 → 19.0.9 to patch React2Shell (CVE-2025-55182 / CVE-2025-66478, CVSS 10.0 unauthenticated RCE in the RSC Flight protocol) — a plausible entry point for the 1.36.1 runtime injection. Stayed on the 15.x major line to avoid breaking changes.
 - **Zero audit findings**: an npm `overrides` entry pulls next's internally pinned postcss 8.4.31 up to 8.5.35; `npm audit` drops from 2 findings (1 high, 1 moderate) to 0. Added `backend/tests/test_dependency_security.py` so CI blocks a silent downgrade.
