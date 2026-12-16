@@ -20,7 +20,10 @@ from app.services.system_state import get_state, set_state
 
 client = TestClient(app)
 
-DAY = "2026-11-06"
+# Use the current HKT date: stats()/recent_outbox() look back from "now", so a
+# hard-coded day turns these into time bombs once the test is more than 7 days
+# old (they started returning 0 clicks after 2026-11-13).
+DAY = links.hkt_date()
 
 
 def _set_raw(key: str, value: str) -> None:
