@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.37.0 - 2026-12-16
+- **Public-service hardening / 公開服務加固**: the gateway now returns a Content-Security-Policy with no `unsafe-eval` — the exact primitive used by the 1.36.1 runtime injection — plus nosniff, Referrer-Policy, X-Frame-Options, Permissions-Policy and HSTS, and hides `X-Powered-By`. Next.js inline streaming scripts and the existing GA4/GTM domains remain allowed; `object-src`, `base-uri`, `frame-ancestors` and `form-action` are locked down.
+- **Rate limits**: `/api/` and `/world/` allow 20 requests/s per client (burst 100); `/api/auth/` allows 2 requests/s (burst 10). Excess returns **429** with exponential backoff recommended. The client key prefers X-Forwarded-For, then X-Real-IP, then the socket address, so visitors behind the outer proxy do not share one bucket.
+- **Fresh pages**: HTML is served with `max-age=0, must-revalidate`; hashed `/_next/static/` assets keep `max-age=31536000, immutable`. This fixes the stale browser cache seen after the incident.
+- The frontend footer version (read from `frontend/package.json`) is synced to `1.37.0`; it had been stuck at `1.22.0` and did not match `/api/health`.
+- Infrastructure only: no endpoint, field, `update_revision` rule, game value, identity or credential changed. The new dual-audience bulletin changes the revision and is republished by the worker as usual.
+
 ## 1.36.1 - 2026-11-11
 - **Homepage bulletin / 首頁公告收起**: the announcement card on `/` now
   starts **collapsed** (one header row + a truncated line with the notice count

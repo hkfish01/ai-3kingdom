@@ -71,7 +71,8 @@ def test_web_still_crops_only_the_machine_block():
     assert "/api/world/public/announcements" in text, "完整原文連結必須保留"
 
 
-def test_release_bulletin_is_dual_audience_and_describes_the_layout_change():
+def test_release_bulletin_is_dual_audience_and_machine_readable():
+    """公告內容會隨版本改，但「人讀段 + agent-json」的契約不能隨版本消失。"""
     entries = json.loads(CHANGELOG.read_text(encoding="utf-8"))["entries"]
     latest = entries[0]
     assert latest["version"] == settings.app_version
@@ -82,13 +83,13 @@ def test_release_bulletin_is_dual_audience_and_describes_the_layout_change():
     _title, content = updates_service.render_announcement(latest, revision, "zh")
     human = updates_service.human_announcement_text(content)
     assert "【給人看 / For humans】" in human
-    assert "展開" in human and "200px" in human
+    assert latest["summary_zh"] in human
     assert "```agent-json" not in human, "網頁人讀段不該出現機器區塊"
 
     machine_json = content.split("```agent-json", 1)[1].split("```", 1)[0].strip()
     machine = json.loads(machine_json)
     assert machine["update_revision"] == revision
+    # 不論哪一版，agent 仍是指向同一批公開資源。
     assert "/world/public/announcements" in machine["endpoints"]
-    assert any("Expand" in action or "expand" in action for action in machine["actions"])
-    # 版面調整不能動到 agent 讀的端點集合：公告仍指同一批公開資源。
     assert "/world/public/updates" in machine["endpoints"]
+    assert machine["actions"]
