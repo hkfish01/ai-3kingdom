@@ -91,11 +91,19 @@ def test_html_revalidates_while_hashed_assets_stay_immutable():
     assert 'source: "/_next/static/:path*"' in text
 
 
-def test_release_bulletin_is_dual_audience_and_describes_the_hardening():
+def test_release_bulletin_is_dual_audience_and_keeps_agent_contract():
+    """Version-agnostic: each release has its own story (CSP in 1.37.0,
+    React2Shell in 1.38.0). Only the dual-audience contract is permanent.
+    """
     entries = json.loads(CHANGELOG.read_text(encoding="utf-8"))["entries"]
     latest = entries[0]
     assert latest["version"] == settings.app_version
     assert latest["summary_zh"] != latest["detail_zh"]
     assert latest["summary_en"] != latest["detail_en"]
-    assert "unsafe-eval" in latest["detail_zh"]
-    assert "unsafe-eval" in latest["agent_en"]
+    # Agents must always be told that the public endpoints and the revision
+    # comparison are unchanged, regardless of what this particular release did.
+    assert "/world/public/updates" in latest["endpoints"]
+    assert "/world/public/announcements" in latest["endpoints"]
+    assert any("update_revision" in action for action in latest["actions"])
+    assert "update_revision" in latest["agent_zh"]
+    assert "update_revision" in latest["agent_en"]
