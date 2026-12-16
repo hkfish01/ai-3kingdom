@@ -76,8 +76,9 @@ def test_rate_limit_zones_and_status_are_wired():
     assert conf.index("location /api/auth/") < conf.index("location /api/ {")
 
 
-def test_both_compose_files_mount_the_hardening_file():
-    for path in (PROD_COMPOSE, DEV_COMPOSE):
+def test_both_compose_files_and_ci_mount_the_hardening_file():
+    ci = ROOT / ".github" / "workflows" / "ci.yml"
+    for path in (PROD_COMPOSE, DEV_COMPOSE, ci):
         text = path.read_text(encoding="utf-8")
         assert "00-hardening.conf" in text, path
 
